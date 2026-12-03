@@ -1,15 +1,16 @@
 import React, { useState, useRef } from 'react';
 import { Property } from '../types';
 import { LINKS } from '../constants';
+import { calculateMortgage, formatPercent, type MortgageScenario } from '../mortgage';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 
 interface Props {
   property: Property;
-  mortgagePercent: number; // Received from parent (FinancialView/App)
+  mortgageScenario: MortgageScenario;
 }
 
-const InvestorKit: React.FC<Props> = ({ property, mortgagePercent }) => {
+const InvestorKit: React.FC<Props> = ({ property, mortgageScenario }) => {
   const [investorPrice, setInvestorPrice] = useState<number>(375);
   const [investorRooms, setInvestorRooms] = useState<number>(4);
   const [roiMethod, setRoiMethod] = useState<'total' | 'cash'>('cash');
@@ -25,32 +26,15 @@ const InvestorKit: React.FC<Props> = ({ property, mortgagePercent }) => {
 
   // --- CALCULATION LOGIC ---
 
-  // 1. Calculate Total Contributed (Total Aportado en Pagos durante obra)
-  const totalContributed = financials.breakdown.reduce((sum, item) => sum + item.total, 0);
-
-  // 2. Mortgage Logic
-  const dynamicLoanAmount = mortgagePercent === 63 
-    ? financials.mortgage.loanAmount 
-    : financials.totalPrice * (mortgagePercent / 100);
-
-  const dynamicMonthlyPayment = (dynamicLoanAmount / financials.mortgage.loanAmount) * financials.mortgage.monthlyPayment30y;
-
-  // 3. Recovery Logic (Cashback at keys)
-  let recoveryPercentage = 0;
-  if (mortgagePercent === 80) recoveryPercentage = 17;
-  if (mortgagePercent === 70) recoveryPercentage = 7;
-  
-  const recoveryAmount = recoveryPercentage > 0 ? totalContributed * (recoveryPercentage / 100) : 0;
-
-  // 4. Net Initial Investment (The actual cash "stuck" in the deal)
-  const netInitialInvestment = totalContributed - recoveryAmount;
+  const { totalContributed, loanShare, monthlyPayment, surplus } = calculateMortgage(financials, mortgageScenario);
+  const netInitialInvestment = totalContributed - surplus;
 
   // 5. Income Logic
   const investorGrossMonthlyIncome = investorRooms * investorPrice;
   const investorGrossAnnualIncome = investorGrossMonthlyIncome * 12;
 
   // 6. Net Income (Cash Flow) - Used for BOTH calculations now as per request
-  const investorNetMonthlyIncome = investorGrossMonthlyIncome - dynamicMonthlyPayment;
+  const investorNetMonthlyIncome = investorGrossMonthlyIncome - monthlyPayment;
   const investorNetAnnualIncome = investorNetMonthlyIncome * 12;
 
   let displayedInvestmentBasis = 0;
@@ -156,7 +140,7 @@ const InvestorKit: React.FC<Props> = ({ property, mortgagePercent }) => {
         {/* Connection Notice */}
         <div className="bg-blue-900/30 text-blue-100 text-sm p-4 rounded-lg border border-blue-800 flex items-start gap-3">
             <svg className="w-5 h-5 mt-0.5 flex-shrink-0 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-            <p>Conectado a la simulación: <strong>{mortgagePercent}% Hipoteca</strong>. {recoveryAmount > 0 ? `Se incluye la devolución de ${formatCurrency(recoveryAmount)} al calcular la inversión inicial.` : 'Ajusta el porcentaje en la derecha para ver el efecto en tu capital.'}</p>
+            <p>Conectado a la simulación: <strong>{formatPercent(loanShare)} de hipoteca</strong>. {surplus > 0 ? `Se incluye el excedente estimado de ${formatCurrency(surplus)} al calcular la inversión inicial.` : 'Ajusta el porcentaje en la derecha para ver el efecto en tu capital.'}</p>
         </div>
 
         {/* Sliders - INCREASED SIZE */}
@@ -205,7 +189,7 @@ const InvestorKit: React.FC<Props> = ({ property, mortgagePercent }) => {
                 {roiMethod === 'cash' ? (
                     <p className="text-xs text-blue-400 opacity-80 mt-1">
                         {formatCurrency(totalContributed)} (Aportado)
-                        {recoveryAmount > 0 && <span className="font-bold text-blue-300"> - {formatCurrency(recoveryAmount)} (Devolución)</span>}
+                        {surplus > 0 && <span className="font-bold text-blue-300"> - {formatCurrency(surplus)} (Excedente estimado)</span>}
                     </p>
                 ) : (
                     <p className="text-xs text-blue-400 opacity-80 mt-1">
@@ -238,7 +222,7 @@ const InvestorKit: React.FC<Props> = ({ property, mortgagePercent }) => {
                     </div>
                     <div className="flex justify-between items-center mb-5 pb-5 border-b border-slate-700">
                         <span className="text-blue-300 font-medium text-sm">Cuota Hipoteca</span>
-                        <span className="text-xl font-bold text-red-400">-{formatCurrency(dynamicMonthlyPayment)}</span>
+                        <span className="text-xl font-bold text-red-400">-{formatCurrency(monthlyPayment)}</span>
                     </div>
                     
                     {/* Net Result - HUGE */}

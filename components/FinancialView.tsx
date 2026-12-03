@@ -1,17 +1,20 @@
 import React, { useRef } from 'react';
 import { Property } from '../types';
+import { calculateMortgage, formatPercent, type MortgageScenario } from '../mortgage';
+
+const MORTGAGE_SCENARIOS: MortgageScenario[] = [80, 70, 'balance'];
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
 
 interface Props {
   property: Property;
-  mortgagePercent: number;
-  onMortgageChange: (val: number) => void;
+  mortgageScenario: MortgageScenario;
+  onMortgageChange: (scenario: MortgageScenario) => void;
   showVat: boolean;
   onVatChange: (val: boolean) => void;
 }
 
-const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageChange, showVat, onVatChange }) => {
+const FinancialView: React.FC<Props> = ({ property, mortgageScenario, onMortgageChange, showVat, onVatChange }) => {
   const [isGeneratingPdf, setIsGeneratingPdf] = React.useState<boolean>(false);
   
   // Ref for the element we want to capture
@@ -19,8 +22,8 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
   
   const { financials } = property;
 
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(val);
+  const formatCurrency = (val: number, digits = 0) => {
+    return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: digits, maximumFractionDigits: digits }).format(val);
   };
   
   const formatNumber = (val: number) => {
@@ -51,30 +54,11 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
   const priceM2Interior = displayedPrice / property.areaInterior;
   const priceM2Total = displayedPrice / property.areaTotal;
 
-  // --- MORTGAGE & RECOVERY LOGIC ---
-  
-  // 1. Calculate Total Contributed (Total "Puesto")
-  const totalContributed = financials.breakdown.reduce((sum, item) => sum + item.total, 0);
-  const paymentShare = (amount: number) => new Intl.NumberFormat('es-ES', {
-    style: 'percent',
-    maximumFractionDigits: 2,
-  }).format(amount / financials.totalPrice);
-
-
-  // 2. Determine Loan Amount
-  const dynamicLoanAmount = mortgagePercent === 63 
-    ? property.financials.mortgage.loanAmount 
-    : property.financials.totalPrice * (mortgagePercent / 100);
-
-  // 3. Calculate Monthly Payment (Proportional to the default simulation)
-  const dynamicMonthlyPayment = (dynamicLoanAmount / property.financials.mortgage.loanAmount) * property.financials.mortgage.monthlyPayment30y;
-
-  // 4. Calculate Recovery Amount (Surplus)
-  let recoveryPercentage = 0;
-  if (mortgagePercent === 80) recoveryPercentage = 17;
-  if (mortgagePercent === 70) recoveryPercentage = 7;
-  
-  const recoveryAmount = recoveryPercentage > 0 ? totalContributed * (recoveryPercentage / 100) : 0;
+  const {
+    totalContributed, outstandingShare, loanAmount, loanShare, monthlyPayment, surplus,
+  } = calculateMortgage(financials, mortgageScenario);
+  const paymentShare = (amount: number) => formatPercent(amount / financials.totalPrice);
+  const mortgageLabel = formatPercent(loanShare);
 
   const handleDownloadPDF = async () => {
     if (!printRef.current) return;
@@ -355,12 +339,12 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                 <td className="px-6 py-4 text-right font-bold text-lg"></td>
                 <td className="px-6 py-4 text-right font-bold text-lg"></td>
                 <td className="px-6 py-4 text-right font-bold text-lg text-green-700">
-                    {formatCurrency(totalContributed)}
+                    {formatCurrency(totalContributed, 2)}
                 </td>
               </tr>
               <tr className="bg-white">
                 <td colSpan={4} className="px-6 py-2 text-xs text-right text-stone-400 italic">
-                    * El resto del importe hasta completar el precio total ({formatCurrency(financials.totalPrice)}) corresponde a la subrogación hipotecaria.
+                    * El resto del importe hasta completar el precio total ({formatCurrency(financials.totalPrice)}) es el saldo previsto para financiar.
                 </td>
               </tr>
             </tbody>
@@ -377,23 +361,24 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                 
                 {/* Percentage Toggles - Ignore in PDF because interactivity is lost */}
                 <div className="flex bg-green-800 rounded-lg p-1 shadow-inner border border-green-700" data-html2canvas-ignore="true">
-                    {[80, 70, 63].map((pct) => (
+                    {MORTGAGE_SCENARIOS.map((scenario) => (
                         <button
-                            key={pct}
-                            onClick={() => onMortgageChange(pct)}
+                            key={scenario}
+                            onClick={() => onMortgageChange(scenario)}
+                            aria-pressed={mortgageScenario === scenario}
                             className={`px-3 py-1 text-sm rounded-md font-medium transition-colors ${
-                                mortgagePercent === pct 
+                                mortgageScenario === scenario 
                                 ? 'bg-green-100 text-green-900 shadow-sm' 
                                 : 'text-green-300 hover:text-white'
                             }`}
                         >
-                            {pct}%
+                            {formatPercent(scenario === 'balance' ? outstandingShare : scenario / 100)}
                         </button>
                     ))}
                 </div>
                 {/* Visual fallback for PDF only */}
                 <div className="hidden pdf-only text-sm font-bold text-green-200">
-                    Escenario: {mortgagePercent}% Financiación
+                    Escenario: {mortgageLabel} Financiación
                 </div>
             </div>
 
@@ -401,10 +386,10 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                 <div className="flex flex-col md:flex-row justify-between items-center gap-6">
                     <div className="flex-1 w-full">
                         <p className="text-sm text-green-200 mb-2">
-                            Calculado sobre el precio TOTAL (con IVA). Importe a financiar estimado ({mortgagePercent}%):
+                            Calculado sobre el precio TOTAL (con IVA). {mortgageScenario === 'balance' ? 'Saldo pendiente estimado' : 'Importe a financiar estimado'} ({mortgageLabel}):
                         </p>
                         <p className="text-3xl font-bold text-white mb-3 tracking-wide">
-                            {formatCurrency(dynamicLoanAmount)}
+                            {formatCurrency(loanAmount, 2)}
                         </p>
                         
                         {/* Bank Info */}
@@ -415,13 +400,13 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                     
                     <div className="bg-green-800 p-4 rounded-xl shadow-lg text-center min-w-[200px] w-full md:w-auto border border-green-700">
                         <p className="text-xs text-green-300 uppercase font-bold tracking-wider">Cuota Mensual Est.</p>
-                        <p className="text-3xl font-bold text-white mt-1">{formatCurrency(dynamicMonthlyPayment)}<span className="text-sm font-normal text-green-300">/mes</span></p>
+                        <p className="text-3xl font-bold text-white mt-1">{formatCurrency(monthlyPayment)}<span className="text-sm font-normal text-green-300">/mes</span></p>
                         <p className="text-[10px] text-green-400 mt-1">Plazo estimado 30 años</p>
                     </div>
                 </div>
 
                 {/* RECOVERY / CASHBACK INFO */}
-                {recoveryAmount > 0 && (
+                {surplus > 0 && (
                     <div className="bg-emerald-900 border-l-4 border-emerald-400 p-4 rounded-r-lg animate-fade-in-up">
                         <div className="flex items-start gap-4">
                             <div className="bg-emerald-800 p-2 rounded-full shadow-sm text-white">
@@ -430,10 +415,10 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                             <div>
                                 <h5 className="font-bold text-white text-lg">Dinero a Recuperar en Entrega de Llaves</h5>
                                 <p className="text-sm text-emerald-200 mb-1">
-                                    Al financiar el <strong>{mortgagePercent}%</strong>, recuperas el <strong>{recoveryPercentage}%</strong> de lo aportado durante la obra ({formatCurrency(totalContributed)}).
+                                    Al financiar el <strong>{mortgageLabel}</strong>, el préstamo simulado supera el saldo pendiente en la cantidad indicada.
                                 </p>
                                 <p className="text-2xl font-bold text-emerald-300 mt-2">
-                                    {formatCurrency(recoveryAmount)} <span className="text-sm font-normal text-emerald-100/70">a tu favor</span>
+                                    {formatCurrency(surplus)} <span className="text-sm font-normal text-emerald-100/70">de excedente estimado</span>
                                 </p>
                             </div>
                         </div>

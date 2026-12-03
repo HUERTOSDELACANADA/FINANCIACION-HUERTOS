@@ -6,13 +6,13 @@ import InvestorKit from './components/InvestorKit';
 import EnergySavings from './components/EnergySavings';
 import Footer from './components/Footer';
 import { Property } from './types';
-import { PROPERTIES } from './constants';
+import type { MortgageScenario } from './mortgage';
 
 const App: React.FC = () => {
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
   
   // Shared State for Financial Simulation
-  const [mortgagePercent, setMortgagePercent] = useState<number>(63);
+  const [mortgageScenario, setMortgageScenario] = useState<MortgageScenario>('balance');
   const [showVat, setShowVat] = useState<boolean>(false);
 
   const handleSelect = (property: Property) => {
@@ -55,7 +55,7 @@ const App: React.FC = () => {
                     <div className="order-3 w-full space-y-8">
                         <InvestorKit 
                             property={selectedProperty} 
-                            mortgagePercent={mortgagePercent} 
+                            mortgageScenario={mortgageScenario} 
                         />
                         <EnergySavings />
                     </div>
@@ -70,8 +70,8 @@ const App: React.FC = () => {
                     {selectedProperty ? (
                         <FinancialView 
                             property={selectedProperty} 
-                            mortgagePercent={mortgagePercent}
-                            onMortgageChange={setMortgagePercent}
+                            mortgageScenario={mortgageScenario}
+                            onMortgageChange={setMortgageScenario}
                             showVat={showVat}
                             onVatChange={setShowVat}
                         />
