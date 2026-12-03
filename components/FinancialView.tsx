@@ -32,7 +32,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
 
   // Get specific breakdown items for the chart
   const itemReserva = financials.breakdown[0];
-  const itemSolar = financials.breakdown[1];
+  const itemSegundoPago = financials.breakdown[1];
   const itemObra = financials.breakdown[2]; // Total Obra
   const itemLlaves = financials.breakdown[3];
 
@@ -44,8 +44,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
   const monthlyConstructionPayment = getVal(itemObra) / quotaDivisor;
 
   // Visual Timeline Intervals
-  const monthsReservaToSolar = 2; 
-  const monthsSolarToObra = 2;     
+  const monthsReservaToSegundoPago = 5; 
   const monthsObraToKeys = 15;     
 
   // Calculations for Price per M2
@@ -252,32 +251,27 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                     </div>
                 </div>
 
-                {/* GAP 1: Reserva -> Solar */}
+                {/* GAP 1: Reserva -> Segundo pago */}
                 <div className="pl-6 py-6 border-l-2 border-dashed border-green-300 ml-[2px] relative">
                      <div className="absolute top-1/2 -translate-y-1/2 left-0 ml-[-12px] md:ml-[-12px] bg-green-50 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded border border-green-200">
-                        {monthsReservaToSolar} MESES
+                        {monthsReservaToSegundoPago} MESES
                      </div>
                 </div>
 
-                {/* 2. COMPRA SOLAR */}
+                {/* 2. SEGUNDO PAGO */}
                 <div className="relative pb-0">
                     <div className="absolute -left-[5px] md:-left-[5px] top-0 w-4 h-4 rounded-full bg-green-950 border-2 border-white ring-2 ring-green-200 z-10"></div>
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-white border border-green-100 p-3 rounded-lg shadow-sm -mt-2 ml-6 relative">
                          <div className="absolute top-4 -left-2 w-4 h-4 bg-white border-l border-b border-green-100 transform rotate-45"></div>
                         <div>
-                            <span className="text-xs font-bold text-green-600 uppercase block">Dic 2026 - Hito 2</span>
-                            <span className="font-bold text-green-950">Compra de Solar</span>
+                            <span className="text-xs font-bold text-green-600 uppercase block">{itemSegundoPago.date} - Hito 2</span>
+                            <span className="font-bold text-green-950">{itemSegundoPago.concept}</span>
                         </div>
-                        <span className="font-bold text-xl text-green-800">{formatCurrency(getVal(itemSolar))}</span>
+                        <span className="font-bold text-xl text-green-800">{formatCurrency(getVal(itemSegundoPago))}</span>
                     </div>
                 </div>
 
-                {/* GAP 2: Solar -> Obra */}
-                <div className="pl-6 py-6 border-l-2 border-dashed border-green-300 ml-[2px] relative">
-                     <div className="absolute top-1/2 -translate-y-1/2 left-0 ml-[-12px] md:ml-[-12px] bg-green-50 text-green-700 text-[10px] font-bold px-2 py-0.5 rounded border border-green-200">
-                        {monthsSolarToObra} MESES
-                     </div>
-                </div>
+                <div className="pl-6 py-6 border-l-2 border-dashed border-green-300 ml-[2px]" />
 
                 {/* 3. INICIO PAGOS OBRA */}
                 <div className="relative pb-0">
