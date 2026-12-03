@@ -62,6 +62,10 @@ const Header: React.FC = () => {
       {/* Navigation / Actions */}
       <nav className="bg-green-950 p-4 sticky top-0 z-50 shadow-md border-b border-green-800">
         <div className="container mx-auto flex flex-wrap justify-center gap-3 md:gap-6">
+          <a href="https://xn--huertosdelacaada-jub.com/"
+             className="px-5 py-2.5 bg-emerald-100 hover:bg-emerald-50 text-emerald-900 rounded-full text-sm font-bold transition-colors shadow-md border border-emerald-200">
+            Volver a la web
+          </a>
           <a href={LINKS.agenda} target="_blank" rel="noopener noreferrer" 
              className="px-5 py-2.5 bg-white hover:bg-stone-50 text-green-950 rounded-full text-sm font-bold transition-all shadow-[0_0_15px_rgba(255,255,255,0.3)] transform hover:scale-105 border-2 border-white hover:border-green-200">
              Agendar Visita
