@@ -269,7 +269,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgageScenario, onMortgage
                         <div className="absolute top-4 -left-2 w-4 h-4 bg-green-50 border-l border-b border-green-100 transform rotate-45"></div>
                         <div className="flex flex-col sm:flex-row justify-between items-center gap-2">
                              <div>
-                                <span className="text-xs font-bold text-green-600 uppercase block">Feb 2027 - Inicio Pagos</span>
+                                <span className="text-xs font-bold text-green-600 uppercase block">{itemObra.date} - Inicio de las mensualidades</span>
                                 <span className="font-bold text-green-950">Mensualidades Obra · {paymentShare(itemObra.total)}</span>
                              </div>
                              <div className="text-right">

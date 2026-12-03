@@ -56,7 +56,7 @@ const PLAN_ESQUINA: FinancialPlan = {
   breakdown: [
     fromTotal(13750.00, "Firma Reserva", "Octubre 2026"),
     fromTotal(49500.00, "Segundo pago", "Marzo 2027"),
-    fromTotal(8250.00, "Cuotas Mensuales", "Feb 2027", monthlyNote(8250, 18)),
+    fromTotal(8250.00, "Cuotas Mensuales", "Abril de 2027", monthlyNote(8250, 18)),
     fromTotal(20982.00, "Entrega de Llaves", "Prevista 2029"),
   ],
   mortgage: {
@@ -73,7 +73,7 @@ const PLAN_NORMAL: FinancialPlan = {
   breakdown: [
     fromTotal(12815.00, "Firma Reserva", "Octubre 2026"),
     fromTotal(46134.00, "Segundo pago", "Marzo 2027"),
-    fromTotal(7689.00, "Cuotas Mensuales", "Feb 2027", monthlyNote(7689, 18)),
+    fromTotal(7689.00, "Cuotas Mensuales", "Abril de 2027", monthlyNote(7689, 18)),
     fromTotal(19555.22, "Entrega de Llaves", "Prevista 2029"),
   ],
   mortgage: {
@@ -90,7 +90,7 @@ const PLAN_PARCELA_15: FinancialPlan = {
   breakdown: [
     fromTotal(14025.00, "Firma Reserva", "Octubre 2026"),
     fromTotal(50490.00, "Segundo pago", "Marzo 2027"),
-    fromTotal(8415.00, "Cuotas Mensuales", "Feb 2027", monthlyNote(8415, 18)),
+    fromTotal(8415.00, "Cuotas Mensuales", "Abril de 2027", monthlyNote(8415, 18)),
     fromTotal(21401.64, "Entrega de Llaves", "Prevista 2029"),
   ],
   mortgage: {
@@ -107,7 +107,7 @@ const PLAN_PARCELA_16: FinancialPlan = {
   breakdown: [
     fromTotal(14300.00, "Firma Reserva", "Octubre 2026"),
     fromTotal(51480.00, "Segundo pago", "Marzo 2027"),
-    fromTotal(8580.00, "Cuotas Mensuales", "Feb 2027", monthlyNote(8580, 18)),
+    fromTotal(8580.00, "Cuotas Mensuales", "Abril de 2027", monthlyNote(8580, 18)),
     fromTotal(21821.28, "Entrega de Llaves", "Prevista 2029"),
   ],
   mortgage: {
