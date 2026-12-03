@@ -1,6 +1,13 @@
 import React from 'react';
 import { PARTNER_LOGOS } from '../constants';
 
+// View boxes exclude the blank margins embedded in each partner's artwork.
+const partners = [
+  { name: 'Ferrer Arquitectos', src: PARTNER_LOGOS[0], width: 349, height: 144, viewBox: '94 42 160 49', displayWidth: 152 },
+  { name: 'ERY Consulting', src: PARTNER_LOGOS[1], width: 189, height: 189, viewBox: '4 53 179 91', displayWidth: 115 },
+  { name: 'Moreturismo', src: PARTNER_LOGOS[2], width: 200, height: 50, viewBox: '0 4 200 42', displayWidth: 180 },
+];
+
 const Footer: React.FC = () => {
   return (
     <footer className="bg-green-950 text-green-100 py-12 mt-12 border-t-4 border-green-800">
@@ -25,15 +32,17 @@ const Footer: React.FC = () => {
 
         {/* Partner Logos on White Background */}
         <div className="border-t border-green-900 pt-8">
-            <div className="bg-white rounded-2xl p-8 shadow-xl flex flex-wrap justify-center items-center gap-8 md:gap-16">
-                {PARTNER_LOGOS.map((logo, idx) => (
-                    <img 
-                        key={idx} 
-                        src={logo} 
-                        alt={`Partner ${idx + 1}`} 
-                        className="h-12 md:h-20 object-contain hover:scale-105 transition-transform duration-300" 
-                    />
+            <div className="bg-white rounded-2xl p-6 shadow-xl">
+              <div className="grid grid-cols-3 items-center gap-3 md:gap-8 mx-auto max-w-2xl">
+                {partners.map((partner) => (
+                  <div key={partner.name} className="flex items-center justify-center min-w-0">
+                    <svg role="img" aria-label={partner.name} viewBox={partner.viewBox}
+                      className="block h-auto max-w-full" style={{ width: partner.displayWidth }}>
+                      <image href={partner.src} width={partner.width} height={partner.height} />
+                    </svg>
+                  </div>
                 ))}
+              </div>
             </div>
         </div>
       </div>
