@@ -55,6 +55,11 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
   
   // 1. Calculate Total Contributed (Total "Puesto")
   const totalContributed = financials.breakdown.reduce((sum, item) => sum + item.total, 0);
+  const paymentShare = (amount: number) => new Intl.NumberFormat('es-ES', {
+    style: 'percent',
+    maximumFractionDigits: 2,
+  }).format(amount / financials.totalPrice);
+
 
   // 2. Determine Loan Amount
   const dynamicLoanAmount = mortgagePercent === 63 
@@ -245,7 +250,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                         <div className="absolute top-4 -left-2 w-4 h-4 bg-white border-l border-b border-green-100 transform rotate-45"></div>
                         <div>
                             <span className="text-xs font-bold text-green-600 uppercase block">Octubre 2026 - Hito 1</span>
-                            <span className="font-bold text-green-950">Firma Reserva</span>
+                            <span className="font-bold text-green-950">Firma Reserva · {paymentShare(itemReserva.total)}</span>
                         </div>
                         <span className="font-bold text-xl text-green-800">{formatCurrency(getVal(itemReserva))}</span>
                     </div>
@@ -265,7 +270,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                          <div className="absolute top-4 -left-2 w-4 h-4 bg-white border-l border-b border-green-100 transform rotate-45"></div>
                         <div>
                             <span className="text-xs font-bold text-green-600 uppercase block">{itemSegundoPago.date} - Hito 2</span>
-                            <span className="font-bold text-green-950">{itemSegundoPago.concept}</span>
+                            <span className="font-bold text-green-950">{itemSegundoPago.concept} · {paymentShare(itemSegundoPago.total)}</span>
                         </div>
                         <span className="font-bold text-xl text-green-800">{formatCurrency(getVal(itemSegundoPago))}</span>
                     </div>
@@ -281,7 +286,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                         <div className="flex flex-col sm:flex-row justify-between items-center gap-2">
                              <div>
                                 <span className="text-xs font-bold text-green-600 uppercase block">Feb 2027 - Inicio Pagos</span>
-                                <span className="font-bold text-green-950">Mensualidades Obra</span>
+                                <span className="font-bold text-green-950">Mensualidades Obra · {paymentShare(itemObra.total)}</span>
                              </div>
                              <div className="text-right">
                                 <span className="block text-xs text-green-600">Cuota Mensual (x{quotaDivisor})</span>
@@ -311,7 +316,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                         <div className="absolute top-4 -left-2 w-4 h-4 bg-green-950 transform rotate-45"></div>
                         <div>
                             <span className="text-xs font-bold text-green-400 uppercase block">2029 - ENTREGA PREVISTA</span>
-                            <span className="font-bold text-lg">Entrega de Llaves</span>
+                            <span className="font-bold text-lg">Entrega de Llaves · {paymentShare(itemLlaves.total)}</span>
                         </div>
                         <span className="font-bold text-2xl text-green-400">{formatCurrency(getVal(itemLlaves))}</span>
                     </div>
@@ -326,7 +331,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
           <table className="w-full text-sm text-left text-green-800">
             <thead className="text-xs text-green-900 uppercase bg-green-100/50">
               <tr>
-                <th scope="col" className="px-6 py-3 rounded-l-lg">Concepto / Hito</th>
+                <th scope="col" className="px-6 py-3 rounded-l-lg">Concepto / Hito (% del precio)</th>
                 <th scope="col" className="px-6 py-3 text-right">Base Imponible</th>
                 <th scope="col" className="px-6 py-3 text-right">IVA (10%)</th>
                 <th scope="col" className="px-6 py-3 text-right rounded-r-lg">Total</th>
@@ -336,7 +341,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
               {financials.breakdown.map((item, idx) => (
                 <tr key={idx} className="bg-white border-b border-green-50 hover:bg-green-50 transition-colors">
                   <td className="px-6 py-4 font-medium text-green-950">
-                    {item.concept}
+                    {item.concept} · {paymentShare(item.total)}
                     {item.date && <span className="block text-xs text-green-600 font-normal">{item.date}</span>}
                     {item.notes && <span className="block text-xs text-green-400/80 italic">{item.notes}</span>}
                   </td>
@@ -346,7 +351,7 @@ const FinancialView: React.FC<Props> = ({ property, mortgagePercent, onMortgageC
                 </tr>
               ))}
               <tr className="bg-green-50 border-t-2 border-green-200">
-                <td className="px-6 py-4 font-bold text-lg text-green-950">TOTALES (Aportado en pagos)</td>
+                <td className="px-6 py-4 font-bold text-lg text-green-950">Total aportado en pagos · {paymentShare(totalContributed)}</td>
                 <td className="px-6 py-4 text-right font-bold text-lg"></td>
                 <td className="px-6 py-4 text-right font-bold text-lg"></td>
                 <td className="px-6 py-4 text-right font-bold text-lg text-green-700">

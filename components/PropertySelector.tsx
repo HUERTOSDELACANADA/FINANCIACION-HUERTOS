@@ -10,6 +10,31 @@ interface Props {
 const PropertySelector: React.FC<Props> = ({ selectedId, onSelect }) => {
   const getProp = (num: number) => PROPERTIES.find(p => p.number === num);
 
+  const renderHouse = (number: number) => {
+    const property = getProp(number);
+    if (!property) return <div className="w-12 h-12 md:w-16 md:h-16" />;
+
+    const available = [9, 10, 16].includes(number);
+    const selected = selectedId === property.id;
+    const appearance = available
+      ? selected
+        ? 'bg-green-600 text-white scale-110 ring-2 ring-green-200 border-green-700'
+        : 'bg-white text-green-900 hover:bg-green-100 border-green-200 hover:border-green-300'
+      : 'bg-gray-200 text-gray-700 border-gray-300 hover:bg-gray-300';
+
+    return (
+      <button
+        type="button"
+        onClick={() => onSelect(property)}
+        aria-pressed={selected}
+        className={`w-12 h-12 md:w-16 md:h-16 rounded flex flex-col items-center justify-center font-bold transition-all shadow-sm border-2 ${appearance} ${selected && !available ? 'ring-2 ring-gray-500' : ''}`}
+      >
+        <span>V{number}</span>
+        {!available && <span className="rounded bg-gray-600 px-0.5 text-[8px] leading-3 text-white">VENDIDA</span>}
+      </button>
+    );
+  };
+
   // Generamos las filas de viviendas alineadas.
   // Regla: Pares a la Izquierda (Calle Miramar), Impares a la Derecha (Calle Diario de Almería)
   const rows = [];
@@ -65,42 +90,13 @@ const PropertySelector: React.FC<Props> = ({ selectedId, onSelect }) => {
 
           {/* HOUSES GRID */}
           <div className="flex flex-col gap-4 relative z-10">
-             {rows.map(([leftNum, rightNum], idx) => {
-               const pLeft = getProp(leftNum);
-               const pRight = getProp(rightNum);
-               return (
-                 <div key={idx} className="flex justify-between gap-4 md:gap-8">
-                   {/* Left Prop (Pares) */}
-                   {pLeft ? (
-                      <button
-                        onClick={() => onSelect(pLeft)}
-                        className={`w-12 h-12 md:w-16 md:h-16 rounded flex items-center justify-center font-bold transition-all shadow-sm border-2
-                          ${selectedId === pLeft.id 
-                            ? 'bg-green-600 text-white scale-110 ring-2 ring-green-200 border-green-700' 
-                            : 'bg-white text-green-900 hover:bg-green-100 border-green-200 hover:border-green-300'}`}
-                     >
-                       V{pLeft.number}
-                     </button>
-                   ) : <div className="w-12 h-12 md:w-16 md:h-16" />} 
-
-                   {/* Central Walkway Gap */}
-                   <div className="w-2 md:w-8"></div> 
-
-                   {/* Right Prop (Impares) */}
-                   {pRight ? (
-                      <button
-                        onClick={() => onSelect(pRight)}
-                        className={`w-12 h-12 md:w-16 md:h-16 rounded flex items-center justify-center font-bold transition-all shadow-sm border-2
-                          ${selectedId === pRight.id 
-                            ? 'bg-green-600 text-white scale-110 ring-2 ring-green-200 border-green-700' 
-                            : 'bg-white text-green-900 hover:bg-green-100 border-green-200 hover:border-green-300'}`}
-                     >
-                       V{pRight.number}
-                     </button>
-                   ) : <div className="w-12 h-12 md:w-16 md:h-16" />}
-                 </div>
-               );
-             })}
+             {rows.map(([leftNum, rightNum]) => (
+               <div key={leftNum} className="flex justify-between gap-4 md:gap-8">
+                 {renderHouse(leftNum)}
+                 <div className="w-2 md:w-8"></div>
+                 {renderHouse(rightNum)}
+               </div>
+             ))}
           </div>
 
           {/* RIGHT STREET (Diario de Almería) */}
