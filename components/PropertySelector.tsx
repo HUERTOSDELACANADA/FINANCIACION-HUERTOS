@@ -30,7 +30,7 @@ const PropertySelector: React.FC<Props> = ({ selectedId, onSelect }) => {
         className={`w-12 h-12 md:w-16 md:h-16 rounded flex flex-col items-center justify-center font-bold transition-all shadow-sm border-2 ${appearance} ${selected && !available ? 'ring-2 ring-gray-500' : ''}`}
       >
         <span>V{number}</span>
-        {!available && <span className="rounded bg-gray-600 px-0.5 text-[8px] leading-3 text-white">VENDIDA</span>}
+        {!available && <span className="rounded bg-red-700 px-0.5 text-[8px] leading-3 text-white">VENDIDA</span>}
       </button>
     );
   };
